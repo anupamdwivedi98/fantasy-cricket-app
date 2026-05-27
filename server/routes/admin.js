@@ -1,0 +1,13 @@
+const express = require('express');
+const router = express.Router();
+const { protect, adminOnly } = require('../middleware/auth');
+const ctrl = require('../controllers/mainController');
+router.use(protect, adminOnly);
+router.get('/stats',                     ctrl.adminStats);
+router.get('/users',                     ctrl.adminGetUsers);
+router.put('/users/:id/suspend',         ctrl.adminSuspendUser);
+router.get('/transactions',              ctrl.adminGetTransactions);
+router.put('/withdrawals/:id/approve',   ctrl.adminApproveWithdrawal);
+router.put('/withdrawals/:id/reject',    ctrl.adminRejectWithdrawal);
+router.post('/contests/results',         ctrl.adminDeclareResults);
+module.exports = router;

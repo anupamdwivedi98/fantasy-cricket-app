@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CriceLite Premium – Fantasy Cricket</title>
+<link rel="stylesheet" href="css/styles.css">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
+<meta name="theme-color" content="#11131b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+/* Extra screen-specific overrides */
+.screen { display: none; }
+.screen.active { display: block; }
+
+/* Splash animation */
+@keyframes logoReveal {
+  0% { opacity:0; transform:scale(0.6) rotate(-10deg); }
+  60% { opacity:1; transform:scale(1.08) rotate(2deg); }
+  100% { opacity:1; transform:scale(1) rotate(0deg); }
+}
+@keyframes shimmerText {
+  0%,100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+.logo-anim { animation: logoReveal 0.9s cubic-bezier(.23,1.32,.68,.99) forwards; }
+.shimmer-text {
+  background: linear-gradient(90deg, #b7c4ff, #ffb95f, #b7c4ff);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: shimmerText 3s linear infinite;
+}
+
+/* Onboarding dots */
+.onboard-dot { width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,0.2);transition:all .3s; }
+.onboard-dot.active { width:24px;background:#2563eb; }
+
+/* Floating BG orbs */
+.orb { position:absolute;border-radius:50%;filter:blur(70px);pointer-events:none;z-index:0; }
+
+/* Auth card */
+.auth-card { background:rgba(30,31,39,0.7);backdrop-filter:blur(24px);border:1px solid rgba(255,255,255,0.08);border-radius:24px;padding:28px 24px; }
+
+/* Number input no arrows */
+input[type=number]::-webkit-inner-spin-button,
+input[type=number]::-webkit-outer-spin-button { -webkit-appearance:none;margin:0; }
+input[type=number] { -moz-appearance:textfield; }
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════
+     TOAST CONTAINER
+═══════════════════════════════════════════════════ -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ═══════════════════════════════════════════════════
+  1. SPLASH SCREEN
+═══════════════════════════════════════════════════ -->
+<div id="screen-splash" class="screen active splash-page">
+  <div class="orb" style="width:300px;height:300px;background:rgba(37,99,235,0.25);top:-80px;right:-80px;"></div>
+  <div class="orb" style="width:250px;height:250px;background:rgba(238,152,0,0.15);bottom:-60px;left:-60px;"></div>
+  <div style="position:relative;z-index:1;text-align:center;">
+    <div class="logo-anim" style="width:100px;height:100px;border-radius:28px;background:linear-gradient(135deg,#1d4ed8,#2563eb);display:flex;align-items:center;justify-content:center;margin:0 auto 24px;box-shadow:0 0 60px rgba(37,99,235,0.5);">
+      <span class="material-symbols-outlined icon-filled" style="font-size:52px;color:white;">sports_cricket</span>
+    </div>
+    <h1 class="shimmer-text font-display" style="font-size:42px;font-weight:900;letter-spacing:-0.02em;margin-bottom:8px;">CriceLite</h1>
+    <p style="font-size:16px;color:var(--color-outline);letter-spacing:0.08em;font-weight:600;text-transform:uppercase;">Premium Fantasy Cricket</p>
+    <div style="margin-top:60px;display:flex;flex-direction:column;align-items:center;gap:8px;">
+      <div class="spin" style="width:28px;height:28px;border:3px solid rgba(255,255,255,0.1);border-top-color:#2563eb;border-radius:50%;"></div>
+      <p style="font-size:12px;color:var(--color-outline);">Loading experience...</p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+  2. ONBOARDING
+═══════════════════════════════════════════════════ -->
+<div id="screen-onboarding" class="screen">
+  <div class="onboarding-slide" style="background:var(--color-bg);">
+    <div class="orb" style="width:280px;height:280px;background:rgba(37,99,235,0.2);top:-60px;right:-60px;"></div>
+    <!-- Slides container -->
+    <div id="onboard-slides" style="flex:1;position:relative;z-index:1;display:flex;flex-direction:column;justify-content:center;">
+      <!-- Slide 1 -->
+      <div class="onboard-slide" id="slide-0" style="text-align:center;">
+        <div style="font-size:100px;margin-bottom:24px;animation:bounce 2s infinite;">🏏</div>
+        <h2 class="font-display" style="font-size:32px;font-weight:900;margin-bottom:12px;">Build Your<br>Dream Team</h2>
+        <p style="font-size:16px;color:var(--color-outline);line-height:1.6;">Pick 11 players from real matches, set your captain & vice-captain and watch your points soar.</p>
+      </div>
+      <!-- Slide 2 -->
+      <div class="onboard-slide hidden" id="slide-1" style="text-align:center;">
+        <div style="font-size:100px;margin-bottom:24px;">🏆</div>
+        <h2 class="font-display" style="font-size:32px;font-weight:900;margin-bottom:12px;">Win Real<br>Cash Prizes</h2>
+        <p style="font-size:16px;color:var(--color-outline);line-height:1.6;">Join contests with prize pools up to ₹1 Crore. The more you play, the more you earn.</p>
+      </div>
+      <!-- Slide 3 -->
+      <div class="onboard-slide hidden" id="slide-2" style="text-align:center;">
+        <div style="font-size:100px;margin-bottom:24px;">⚡</div>
+        <h2 class="font-display" style="font-size:32px;font-weight:900;margin-bottom:12px;">Live Predictions<br>& Multipliers</h2>
+        <p style="font-size:16px;color:var(--color-outline);line-height:1.6;">Predict match winners with multipliers up to 5x. Instant payouts. Real-time leaderboards.</p>
+      </div>
+    </div>
+    <!-- Navigation -->
+    <div style="position:relative;z-index:1;">
+      <div style="display:flex;justify-content:center;gap:8px;margin-bottom:32px;" id="onboard-dots">
+        <div class="onboard-dot active"></div>
+        <div class="onboard-dot"></div>
+        <div class="onboard-dot"></div>
+      </div>
+      <button class="btn btn-primary btn-block btn-lg" id="onboard-next-btn" onclick="onboardNext()">
+        Get Started <span class="material-symbols-outlined icon-sm">arrow_forward</span>
+      </button>
+      <button class="btn btn-ghost btn-block" style="margin-top:10px;" onclick="navigateTo('login')">Skip</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+  3. LOGIN
+═══════════════════════════════════════════════════ -->
+<div id="screen-login" class="screen">
+  <div class="auth-page">
+    <div class="orb" style="width:260px;height:260px;background:rgba(37,99,235,0.2);top:-80px;right:-80px;"></div>
+    <div class="orb" style="width:200px;height:200px;background:rgba(238,152,0,0.12);bottom:60px;left:-60px;"></div>
+    <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <div style="text-align:center;margin-bottom:32px;">
+        <div style="width:64px;height:64px;border-radius:20px;background:linear-gradient(135deg,#1d4ed8,#2563eb);display:flex;align-items:center;justify-content:center;margin:0 auto 16px;box-shadow:0 0 30px rgba(37,99,235,0.4);">
+          <span class="material-symbols-outlined icon-filled" style="font-size:32px;color:white;">sports_cricket</span>
+        </div>
+        <h2 class="font-display" style="font-size:28px;font-weight:900;">Welcome Back</h2>
+        <p style="color:var(--color-outline);margin-top:4px;">Sign in to your CriceLite account</p>
+      </div>
+      <div class="auth-card">
+        <div class="form-group">
+          <label class="label">Email</label>
+          <div class="input-group">
+            <span class="input-icon material-symbols-outlined icon-sm">email</span>
+            <input id="login-email" class="input input-with-icon" type="email" placeholder="your@email.com" value="rohan@demo.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="label">Password</label>
+          <div class="input-group">
+            <span class="input-icon material-symbols-outlined icon-sm">lock</span>
+            <input id="login-password" class="input input-with-icon input-with-icon-right" type="password" placeholder="Enter password" value="demo123">
+            <span class="input-icon-right material-symbols-outlined icon-sm" onclick="togglePwd('login-password',this)">visibility</span>
+          </div>
+        </div>
+        <div style="text-align:right;margin-bottom:20px;">
+          <a href="#" style="font-size:13px;color:#60a5fa;font-weight:600;">Forgot password?</a>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" onclick="handleLogin()">
+          Sign In <span class="material-symbols-outlined icon-sm">arrow_forward</span>
+        </button>
+        <div style="text-align:center;margin-top:16px;">
+          <p style="font-size:14px;color:var(--color-outline);">New here? <a href="#" onclick="navigateTo('signup');return false;" style="color:#60a5fa;font-weight:700;">Create account</a></p>
+        </div>
+      </div>
+      <!-- Demo hint -->
+      <div style="background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.2);border-radius:12px;padding:12px 16px;margin-top:16px;text-align:center;">
+        <p style="font-size:12px;color:var(--color-outline);">🎮 Demo: <span style="color:#93c5fd;font-weight:600;">rohan@demo.com / demo123</span></p>
+        <p style="font-size:12px;color:var(--color-outline);margin-top:2px;">🔧 Admin: <span style="color:#fbbf24;font-weight:600;">admin@cricelite.com / admin123</span></p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+  4. SIGNUP
+═══════════════════════════════════════════════════ -->
+<div id="screen-signup" class="screen">
+  <div class="auth-page">
+    <div class="orb" style="width:260px;height:260px;background:rgba(168,85,247,0.15);top:-80px;left:-80px;"></div>
+    <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:24px;">
+        <button onclick="navigateTo('login')" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined icon-sm">arrow_back</span>
+        </button>
+        <h2 class="font-display" style="font-size:24px;font-weight:800;">Create Account</h2>
+      </div>
+      <div class="auth-card">
+        <div class="form-group">
+          <label class="label">Full Name</label>
+          <div class="input-group">
+            <span class="input-icon material-symbols-outlined icon-sm">person</span>
+            <input id="reg-name" class="input input-with-icon" type="text" placeholder="Your full name">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="label">Email</label>
+          <div class="input-group">
+            <span class="input-icon material-symbols-outlined icon-sm">email</span>
+            <input id="reg-email" class="input input-with-icon" type="email" placeholder="your@email.com">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="label">Phone</label>
+          <div class="input-group">
+            <span class="input-icon material-symbols-outlined icon-sm">phone</span>
+            <input id="reg-phone" class="input input-with-icon" type="tel" placeholder="10-digit mobile number">
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="label">Password</label>
+          <div class="input-group">
+            <span class="input-icon material-symbols-outlined icon-sm">lock</span>
+            <input id="reg-password" class="input input-with-icon input-with-icon-right" type="password" placeholder="Min 6 characters">
+            <span class="input-icon-right material-symbols-outlined icon-sm" onclick="togglePwd('reg-password',this)">visibility</span>
+          </div>
+        </div>
+        <div class="form-group">
+          <label class="label">Referral Code (optional)</label>
+          <div class="input-group">
+            <span class="input-icon material-symbols-outlined icon-sm">card_giftcard</span>
+            <input id="reg-referral" class="input input-with-icon" type="text" placeholder="Enter referral code">
+          </div>
+        </div>
+        <div style="display:flex;gap:10px;align-items:flex-start;margin-bottom:20px;">
+          <input type="checkbox" id="terms-check" style="margin-top:3px;accent-color:#2563eb;">
+          <label for="terms-check" style="font-size:13px;color:var(--color-outline);cursor:pointer;">I agree to the <a href="#" style="color:#60a5fa;">Terms of Service</a> and <a href="#" style="color:#60a5fa;">Privacy Policy</a></label>
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" onclick="handleRegister()">Create Account</button>
+        <div style="text-align:center;margin-top:14px;">
+          <p style="font-size:14px;color:var(--color-outline);">Have an account? <a href="#" onclick="navigateTo('login');return false;" style="color:#60a5fa;font-weight:700;">Sign in</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+  5. OTP VERIFICATION
+═══════════════════════════════════════════════════ -->
+<div id="screen-otp" class="screen">
+  <div class="auth-page">
+    <div style="position:relative;z-index:1;flex:1;display:flex;flex-direction:column;justify-content:center;">
+      <div style="text-align:center;margin-bottom:32px;">
+        <div style="font-size:64px;margin-bottom:16px;">📱</div>
+        <h2 class="font-display" style="font-size:28px;font-weight:900;">Verify OTP</h2>
+        <p style="color:var(--color-outline);margin-top:8px;">We sent a 4-digit code to your mobile</p>
+      </div>
+      <div class="auth-card">
+        <div class="otp-container" style="margin-bottom:24px;">
+          <input class="otp-input" maxlength="1" type="text" oninput="otpNext(this,1)" id="otp0">
+          <input class="otp-input" maxlength="1" type="text" oninput="otpNext(this,2)" id="otp1">
+          <input class="otp-input" maxlength="1" type="text" oninput="otpNext(this,3)" id="otp2">
+          <input class="otp-input" maxlength="1" type="text" oninput="otpDone(this)" id="otp3">
+        </div>
+        <button class="btn btn-primary btn-block btn-lg" onclick="verifyOTP()">Verify & Continue</button>
+        <div style="text-align:center;margin-top:14px;">
+          <p style="font-size:13px;color:var(--color-outline);">Didn't receive? <a href="#" style="color:#60a5fa;font-weight:600;" onclick="showToast('OTP resent!','info');return false;">Resend OTP</a></p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+  MAIN APP SHELL (screens 6–30)
+═══════════════════════════════════════════════════ -->
+
+<!-- ── HOME ── -->
+<div id="screen-home" class="screen">
+  <div class="page stadium-glow">
+    <!-- Top nav -->
+    <header class="top-nav">
+      <div style="display:flex;align-items:center;gap:8px;">
+        <div style="width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#2563eb);display:flex;align-items:center;justify-content:center;">
+          <span class="material-symbols-outlined icon-filled" style="font-size:20px;color:white;">sports_cricket</span>
+        </div>
+        <span class="font-display shimmer-text" style="font-size:20px;font-weight:900;">CriceLite</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:14px;">
+        <div style="position:relative;cursor:pointer;" onclick="navigateTo('notifications')">
+          <span class="material-symbols-outlined" style="color:var(--color-on-surface);">notifications</span>
+          <span class="notif-dot notif-count" id="notif-badge" style="display:block;">3</span>
+        </div>
+        <div onclick="navigateTo('profile')" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#7c3aed);display:flex;align-items:center;justify-content:center;font-family:'Lexend',sans-serif;font-weight:900;font-size:14px;color:white;cursor:pointer;border:2px solid rgba(37,99,235,0.4);" id="avatar-initials">R</div>
+      </div>
+    </header>
+    <div class="page-content" id="home-content"></div>
+    <!-- Bottom nav -->
+    <nav class="bottom-nav" id="main-bottom-nav">
+      <div class="nav-item active" id="nav-home" onclick="navigateTo('home')"><span class="material-symbols-outlined">home</span><span>Home</span></div>
+      <div class="nav-item" id="nav-matches" onclick="navigateTo('matches')"><span class="material-symbols-outlined">sports_cricket</span><span>Matches</span></div>
+      <div class="nav-item" id="nav-rewards" onclick="navigateTo('rewards')"><span class="material-symbols-outlined">military_tech</span><span>Rewards</span></div>
+      <div class="nav-item" id="nav-wallet" onclick="navigateTo('wallet')"><span class="material-symbols-outlined">account_balance_wallet</span><span>Wallet</span></div>
+      <div class="nav-item" id="nav-profile" onclick="navigateTo('profile')"><span class="material-symbols-outlined">person</span><span>Profile</span></div>
+    </nav>
+  </div>
+</div>
+
+<!-- ── MATCHES ── -->
+<div id="screen-matches" class="screen">
+  <div class="page stadium-glow">
+    <header class="top-nav">
+      <span class="font-display" style="font-size:20px;font-weight:800;">Matches</span>
+      <div style="display:flex;gap:12px;align-items:center;">
+        <span class="material-symbols-outlined" style="cursor:pointer;" onclick="navigateTo('notifications')">notifications</span>
+        <div onclick="navigateTo('profile')" style="width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,#1d4ed8,#7c3aed);display:flex;align-items:center;justify-content:center;font-family:'Lexend',sans-serif;font-weight:900;font-size:14px;color:white;cursor:pointer;" id="avatar-initials-m">R</div>
+      </div>
+    </header>
+    <div class="page-content" id="matches-content"></div>
+    <nav class="bottom-nav">
+      <div class="nav-item" id="nav-home-m" onclick="navigateTo('home')"><span class="material-symbols-outlined">home</span><span>Home</span></div>
+      <div class="nav-item active" onclick="navigateTo('matches')"><span class="material-symbols-outlined">sports_cricket</span><span>Matches</span></div>
+      <div class="nav-item" onclick="navigateTo('rewards')"><span class="material-symbols-outlined">military_tech</span><span>Rewards</span></div>
+      <div class="nav-item" onclick="navigateTo('wallet')"><span class="material-symbols-outlined">account_balance_wallet</span><span>Wallet</span></div>
+      <div class="nav-item" onclick="navigateTo('profile')"><span class="material-symbols-outlined">person</span><span>Profile</span></div>
+    </nav>
+  </div>
+</div>
+
+<!-- ── CONTEST LIST ── -->
+<div id="screen-contest-list" class="screen">
+  <div class="page stadium-glow">
+    <header class="top-nav">
+      <button onclick="navigateTo('matches')" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+      <span class="font-display" style="font-size:18px;font-weight:800;" id="contest-header-title">Match Contests</span>
+      <span class="material-symbols-outlined" style="cursor:pointer;" onclick="navigateTo('notifications')">notifications</span>
+    </header>
+    <div class="page-content" id="contest-list-content"></div>
+  </div>
+</div>
+
+<!-- ── LIVE MATCH ── -->
+<div id="screen-live-match" class="screen">
+  <div class="page stadium-glow">
+    <header class="top-nav">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button onclick="navigateTo('contest-list')" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+        <div>
+          <span class="font-display" style="font-size:16px;font-weight:800;">Live Match</span>
+          <div style="display:flex;align-items:center;gap:5px;"><span class="live-pulse" style="width:6px;height:6px;border-radius:50%;background:#ef4444;display:inline-block;"></span><span style="font-size:10px;color:#f87171;font-weight:700;">LIVE</span></div>
+        </div>
+      </div>
+      <button class="btn btn-sm btn-ghost" onclick="navigateTo('leaderboard')"><span class="material-symbols-outlined icon-sm">leaderboard</span> Ranks</button>
+    </header>
+    <div class="page-content" id="live-match-content"></div>
+  </div>
+</div>
+
+<!-- ── LEADERBOARD ── -->
+<div id="screen-leaderboard" class="screen">
+  <div class="page gold-glow">
+    <header class="top-nav">
+      <button onclick="history.back()" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+      <span class="font-display" style="font-size:20px;font-weight:800;">Leaderboard</span>
+      <span></span>
+    </header>
+    <div class="page-content" id="leaderboard-content"></div>
+    <nav class="bottom-nav">
+      <div class="nav-item" onclick="navigateTo('home')"><span class="material-symbols-outlined">home</span><span>Home</span></div>
+      <div class="nav-item" onclick="navigateTo('matches')"><span class="material-symbols-outlined">sports_cricket</span><span>Matches</span></div>
+      <div class="nav-item active"><span class="material-symbols-outlined">military_tech</span><span>Rewards</span></div>
+      <div class="nav-item" onclick="navigateTo('wallet')"><span class="material-symbols-outlined">account_balance_wallet</span><span>Wallet</span></div>
+      <div class="nav-item" onclick="navigateTo('profile')"><span class="material-symbols-outlined">person</span><span>Profile</span></div>
+    </nav>
+  </div>
+</div>
+
+<!-- ── WALLET ── -->
+<div id="screen-wallet" class="screen">
+  <div class="page">
+    <header class="top-nav">
+      <span class="font-display" style="font-size:20px;font-weight:800;">My Wallet</span>
+      <button onclick="navigateTo('add-money')" class="btn btn-primary btn-sm"><span class="material-symbols-outlined icon-sm">add</span> Add Money</button>
+    </header>
+    <div class="page-content" id="wallet-content"></div>
+    <nav class="bottom-nav">
+      <div class="nav-item" onclick="navigateTo('home')"><span class="material-symbols-outlined">home</span><span>Home</span></div>
+      <div class="nav-item" onclick="navigateTo('matches')"><span class="material-symbols-outlined">sports_cricket</span><span>Matches</span></div>
+      <div class="nav-item" onclick="navigateTo('rewards')"><span class="material-symbols-outlined">military_tech</span><span>Rewards</span></div>
+      <div class="nav-item active"><span class="material-symbols-outlined">account_balance_wallet</span><span>Wallet</span></div>
+      <div class="nav-item" onclick="navigateTo('profile')"><span class="material-symbols-outlined">person</span><span>Profile</span></div>
+    </nav>
+  </div>
+</div>
+
+<!-- ── ADD MONEY ── -->
+<div id="screen-add-money" class="screen">
+  <div class="page green-glow">
+    <header class="top-nav">
+      <button onclick="navigateTo('wallet')" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+      <span class="font-display" style="font-size:20px;font-weight:800;">Add Money</span>
+      <span></span>
+    </header>
+    <div class="page-content">
+      <!-- Balance widget -->
+      <div style="background:linear-gradient(135deg,rgba(34,197,94,0.2),rgba(16,185,129,0.1));border:1px solid rgba(34,197,94,0.3);border-radius:20px;padding:20px;margin-bottom:20px;text-align:center;">
+        <p class="text-label text-muted mb-1">Current Balance</p>
+        <p class="font-display" style="font-size:36px;font-weight:900;color:white;" id="add-money-balance">₹0</p>
+      </div>
+      <!-- Amount presets -->
+      <div class="form-group">
+        <label class="label">Select Amount</label>
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:14px;">
+          <button onclick="setAddAmount(100)" class="btn btn-ghost" style="border-radius:12px;flex-direction:column;gap:2px;padding:14px 8px;">
+            <span style="font-size:18px;font-weight:800;">₹100</span><span style="font-size:10px;color:#86efac;">+₹10 bonus</span>
+          </button>
+          <button onclick="setAddAmount(500)" class="btn btn-ghost" style="border-radius:12px;flex-direction:column;gap:2px;padding:14px 8px;border-color:rgba(37,99,235,0.4);">
+            <span style="font-size:18px;font-weight:800;">₹500</span><span style="font-size:10px;color:#86efac;">+₹75 bonus</span>
+          </button>
+          <button onclick="setAddAmount(1000)" class="btn btn-ghost" style="border-radius:12px;flex-direction:column;gap:2px;padding:14px 8px;">
+            <span style="font-size:18px;font-weight:800;">₹1000</span><span style="font-size:10px;color:#86efac;">+₹200 bonus</span>
+          </button>
+          <button onclick="setAddAmount(2000)" class="btn btn-ghost" style="border-radius:12px;flex-direction:column;gap:2px;padding:14px 8px;">
+            <span style="font-size:18px;font-weight:800;">₹2000</span><span style="font-size:10px;color:#86efac;">+₹500 bonus</span>
+          </button>
+          <button onclick="setAddAmount(5000)" class="btn btn-ghost" style="border-radius:12px;flex-direction:column;gap:2px;padding:14px 8px;border-color:rgba(245,158,11,0.4);">
+            <span style="font-size:18px;font-weight:800;">₹5000</span><span style="font-size:10px;color:#fbbf24;">+₹1500 bonus 🔥</span>
+          </button>
+          <button onclick="setAddAmount(10000)" class="btn btn-ghost" style="border-radius:12px;flex-direction:column;gap:2px;padding:14px 8px;">
+            <span style="font-size:18px;font-weight:800;">₹10K</span><span style="font-size:10px;color:#86efac;">+₹4000 bonus</span>
+          </button>
+        </div>
+        <div class="input-group">
+          <span class="input-icon material-symbols-outlined icon-sm">currency_rupee</span>
+          <input id="add-money-input" class="input input-with-icon" type="number" placeholder="Or enter custom amount" min="10">
+        </div>
+      </div>
+      <!-- Payment methods -->
+      <div class="form-group">
+        <label class="label">Payment Method</label>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 16px;cursor:pointer;">
+            <input type="radio" name="pay-method" value="UPI" checked style="accent-color:#2563eb;">
+            <span style="font-size:20px;">🏦</span><span style="font-weight:600;">UPI / PhonePe / GPay</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 16px;cursor:pointer;">
+            <input type="radio" name="pay-method" value="Card" style="accent-color:#2563eb;">
+            <span style="font-size:20px;">💳</span><span style="font-weight:600;">Debit / Credit Card</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 16px;cursor:pointer;">
+            <input type="radio" name="pay-method" value="NetBanking" style="accent-color:#2563eb;">
+            <span style="font-size:20px;">🏛️</span><span style="font-weight:600;">Net Banking</span>
+          </label>
+        </div>
+      </div>
+      <div style="background:rgba(245,158,11,0.08);border:1px solid rgba(245,158,11,0.2);border-radius:12px;padding:12px 14px;margin-bottom:20px;display:flex;align-items:center;gap:8px;">
+        <span class="material-symbols-outlined icon-sm" style="color:#fbbf24;">security</span>
+        <p style="font-size:13px;color:var(--color-on-surface-variant);">100% secure payment via Razorpay. Your data is encrypted.</p>
+      </div>
+      <button class="btn btn-success btn-block btn-lg" onclick="handleAddMoney()">
+        <span class="material-symbols-outlined icon-sm icon-filled">add_circle</span>
+        Add Money to Wallet
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── WITHDRAW ── -->
+<div id="screen-withdraw" class="screen">
+  <div class="page">
+    <header class="top-nav">
+      <button onclick="navigateTo('wallet')" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+      <span class="font-display" style="font-size:20px;font-weight:800;">Withdraw</span>
+      <span></span>
+    </header>
+    <div class="page-content">
+      <div style="background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(180,83,9,0.1));border:1px solid rgba(245,158,11,0.3);border-radius:20px;padding:20px;margin-bottom:20px;">
+        <div style="display:flex;justify-content:space-between;">
+          <div><p class="text-label text-muted mb-1">Winnings Available</p><p class="font-display" style="font-size:28px;font-weight:900;color:#fbbf24;" id="withdraw-winnings">₹0</p></div>
+          <div style="text-align:right;"><p class="text-label text-muted mb-1">Cash Balance</p><p class="font-display" style="font-size:28px;font-weight:900;color:white;" id="withdraw-cash">₹0</p></div>
+        </div>
+      </div>
+      <!-- Withdraw amount -->
+      <div class="form-group">
+        <label class="label">Withdraw Amount</label>
+        <div class="input-group">
+          <span class="input-icon material-symbols-outlined icon-sm">currency_rupee</span>
+          <input id="withdraw-amount" class="input input-with-icon" type="number" placeholder="Min ₹100" min="100">
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button onclick="setWithdrawAmount(500)" class="btn btn-ghost btn-sm">₹500</button>
+          <button onclick="setWithdrawAmount(1000)" class="btn btn-ghost btn-sm">₹1000</button>
+          <button onclick="setWithdrawAmount(2000)" class="btn btn-ghost btn-sm">₹2000</button>
+          <button onclick="setWithdrawAmount(5000)" class="btn btn-ghost btn-sm">₹5000</button>
+        </div>
+      </div>
+      <!-- Bank account -->
+      <div class="form-group">
+        <label class="label">Withdraw To</label>
+        <div style="display:flex;flex-direction:column;gap:10px;">
+          <label style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 16px;cursor:pointer;">
+            <input type="radio" name="withdraw-to" value="bank" checked style="accent-color:#2563eb;">
+            <span style="font-size:20px;">🏦</span><span style="font-weight:600;">Bank Account (HDFC ****3821)</span>
+          </label>
+          <label style="display:flex;align-items:center;gap:12px;background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.1);border-radius:14px;padding:14px 16px;cursor:pointer;">
+            <input type="radio" name="withdraw-to" value="upi" style="accent-color:#2563eb;">
+            <span style="font-size:20px;">📱</span><span style="font-weight:600;">UPI (rohan@upi)</span>
+          </label>
+        </div>
+      </div>
+      <div style="background:rgba(37,99,235,0.08);border:1px solid rgba(37,99,235,0.2);border-radius:12px;padding:12px 14px;margin-bottom:20px;">
+        <p style="font-size:13px;color:var(--color-outline);">💡 Withdrawals processed in 24–48 hrs. Min ₹100. TDS applicable as per IT laws.</p>
+      </div>
+      <button class="btn btn-secondary btn-block btn-lg" onclick="handleWithdraw()">
+        <span class="material-symbols-outlined icon-sm icon-filled">arrow_upward</span>
+        Request Withdrawal
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- ── NOTIFICATIONS ── -->
+<div id="screen-notifications" class="screen">
+  <div class="page">
+    <header class="top-nav">
+      <button onclick="history.back()" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+      <span class="font-display" style="font-size:20px;font-weight:800;">Notifications</span>
+      <button onclick="showToast('All marked as read','success')" style="background:none;border:none;color:#60a5fa;font-size:13px;font-weight:600;cursor:pointer;">Mark all read</button>
+    </header>
+    <div class="page-content" id="notifications-content"></div>
+  </div>
+</div>
+
+<!-- ── MY CONTESTS ── -->
+<div id="screen-my-contests" class="screen">
+  <div class="page stadium-glow">
+    <header class="top-nav">
+      <button onclick="navigateTo('home')" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+      <span class="font-display" style="font-size:20px;font-weight:800;">My Contests</span>
+      <span></span>
+    </header>
+    <div class="page-content" id="my-contests-content"></div>
+  </div>
+</div>
+
+<!-- ── MY PREDICTIONS ── -->
+<div id="screen-my-predictions" class="screen">
+  <div class="page">
+    <header class="top-nav">
+      <button onclick="navigateTo('home')" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+      <span class="font-display" style="font-size:20px;font-weight:800;">My Predictions</span>
+      <span></span>
+    </header>
+    <div class="page-content" id="my-predictions-content"></div>
+  </div>
+</div>
+
+<!-- ── FANTASY BUILDER ── -->
+<div id="screen-fantasy-builder" class="screen">
+  <div class="page" style="padding-bottom:120px;">
+    <header class="top-nav">
+      <button onclick="navigateTo('contest-list')" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+      <span class="font-display" style="font-size:18px;font-weight:800;">Build Your Team</span>
+      <button class="btn btn-ghost btn-sm" onclick="appState.selectedPlayers=[];appState.captain=null;appState.viceCaptain=null;renderFantasyBuilder();">Reset</button>
+    </header>
+    <div class="page-content" id="fantasy-builder-content"></div>
+  </div>
+</div>
+
+<!-- ── CAPTAIN SELECT ── -->
+<div id="screen-captain-select" class="screen">
+  <div class="page" style="padding-bottom:120px;">
+    <header class="top-nav">
+      <button onclick="navigateTo('fantasy-builder')" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+      <span class="font-display" style="font-size:18px;font-weight:800;">Captain & VC</span>
+      <span></span>
+    </header>
+    <div class="page-content" id="captain-select-content"></div>
+  </div>
+</div>
+
+<!-- ── TEAM PREVIEW ── -->
+<div id="screen-team-preview" class="screen">
+  <div class="page">
+    <header class="top-nav">
+      <button onclick="navigateTo('captain-select')" style="background:rgba(255,255,255,0.06);border:none;color:white;width:36px;height:36px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;"><span class="material-symbols-outlined icon-sm">arrow_back</span></button>
+      <span class="font-display" style="font-size:18px;font-weight:800;">Team Preview</span>
+      <span></span>
+    </header>
+    <div class="page-content" id="team-preview-content"></div>
+  </div>
+</div>
+
+<!-- ── PROFILE ── -->
+<div id="screen-profile" class="screen">
+  <div class="page">
+    <header class="top-nav">
+      <span class="font-display" style="font-size:20px;font-weight:800;">My Profile</span>
+      <button onclick="navigateTo('notifications')" style="position:relative;background:none;border:none;cursor:pointer;color:var(--color-on-surface);">
+        <span class="material-symbols-outlined">notifications</span>
+      </button>
+    </header>
+    <div class="page-content" id="profile-content"></div>
+    <nav class="bottom-nav">
+      <div class="nav-item" onclick="navigateTo('home')"><span class="material-symbols-outlined">home</span><span>Home</span></div>
+      <div class="nav-item" onclick="navigateTo('matches')"><span class="material-symbols-outlined">sports_cricket</span><span>Matches</span></div>
+      <div class="nav-item" onclick="navigateTo('rewards')"><span class="material-symbols-outlined">military_tech</span><span>Rewards</span></div>
+      <div class="nav-item" onclick="navigateTo('wallet')"><span class="material-symbols-outlined">account_balance_wallet</span><span>Wallet</span></div>
+      <div class="nav-item active"><span class="material-symbols-outlined">person</span><span>Profile</span></div>
+    </nav>
+  </div>
+</div>
+
+<!-- ── REWARDS ── -->
+<div id="screen-rewards" class="screen">
+  <div class="page gold-glow">
+    <header class="top-nav">
+      <span class="font-display" style="font-size:20px;font-weight:800;">Rewards</span>
+      <span></span>
+    </header>
+    <div class="page-content" id="rewards-content"></div>
+    <nav class="bottom-nav">
+      <div class="nav-item" onclick="navigateTo('home')"><span class="material-symbols-outlined">home</span><span>Home</span></div>
+      <div class="nav-item" onclick="navigateTo('matches')"><span class="material-symbols-outlined">sports_cricket</span><span>Matches</span></div>
+      <div class="nav-item active"><span class="material-symbols-outlined">military_tech</span><span>Rewards</span></div>
+      <div class="nav-item" onclick="navigateTo('wallet')"><span class="material-symbols-outlined">account_balance_wallet</span><span>Wallet</span></div>
+      <div class="nav-item" onclick="navigateTo('profile')"><span class="material-symbols-outlined">person</span><span>Profile</span></div>
+    </nav>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════
+  ADMIN PANEL
+═══════════════════════════════════════════════════ -->
+<div id="screen-admin" class="screen">
+  <div style="min-height:100vh;display:flex;">
+    <!-- Sidebar -->
+    <aside class="admin-sidebar open" id="admin-sidebar" style="transform:translateX(0);">
+      <div style="padding:0 20px 20px;border-bottom:1px solid rgba(255,255,255,0.08);margin-bottom:8px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <div style="width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#2563eb);display:flex;align-items:center;justify-content:center;">
+            <span class="material-symbols-outlined icon-filled" style="font-size:20px;color:white;">sports_cricket</span>
+          </div>
+          <div>
+            <p class="font-display" style="font-size:15px;font-weight:800;color:white;">CriceLite</p>
+            <p style="font-size:10px;color:var(--color-outline);">Admin Panel</p>
+          </div>
+        </div>
+      </div>
+      <div id="admin-nav">
+        <div class="sidebar-item active" onclick="showAdminSection('dashboard',this)"><span class="material-symbols-outlined icon-sm">dashboard</span>Dashboard</div>
+        <div class="sidebar-item" onclick="showAdminSection('matches',this)"><span class="material-symbols-outlined icon-sm">sports_cricket</span>Manage Matches</div>
+        <div class="sidebar-item" onclick="showAdminSection('contests',this)"><span class="material-symbols-outlined icon-sm">emoji_events</span>Contests</div>
+        <div class="sidebar-item" onclick="showAdminSection('users',this)"><span class="material-symbols-outlined icon-sm">group</span>Users</div>
+        <div class="sidebar-item" onclick="showAdminSection('deposits',this)"><span class="material-symbols-outlined icon-sm">add_circle</span>Deposits</div>
+        <div class="sidebar-item" onclick="showAdminSection('withdrawals',this)"><span class="material-symbols-outlined icon-sm">arrow_upward</span>Withdrawals</div>
+        <div class="sidebar-item" onclick="showAdminSection('analytics',this)"><span class="material-symbols-outlined icon-sm">bar_chart</span>Analytics</div>
+        <div class="sidebar-item" onclick="showAdminSection('fraud',this)"><span class="material-symbols-outlined icon-sm">security</span>Fraud Monitor</div>
+        <div style="padding:20px;margin-top:auto;border-top:1px solid rgba(255,255,255,0.06);">
+          <button onclick="logout()" class="btn btn-ghost btn-sm" style="width:100%;"><span class="material-symbols-outlined icon-sm">logout</span> Logout</button>
+        </div>
+      </div>
+    </aside>
+    <!-- Main content -->
+    <main class="admin-content" style="flex:1;padding:24px 20px;margin-left:240px;overflow-y:auto;min-height:100vh;" id="admin-main">
+      <!-- Injected by JS -->
+    </main>
+  </div>
+</div>
+
+<!-- ── SCRIPTS ── -->
+<script src="js/data.js"></script>
+<script src="js/renderers.js"></script>
+<script src="js/admin.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

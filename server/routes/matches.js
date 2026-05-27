@@ -1,0 +1,10 @@
+const express = require('express');
+const router = express.Router();
+const { protect, adminOnly } = require('../middleware/auth');
+const ctrl = require('../controllers/mainController');
+router.get('/',     protect, ctrl.getMatches);
+router.get('/:id',  protect, ctrl.getMatch);
+router.post('/',    protect, adminOnly, ctrl.createMatch);
+router.put('/:id',  protect, adminOnly, ctrl.updateMatch);
+router.delete('/:id', protect, adminOnly, ctrl.deleteMatch);
+module.exports = router;
