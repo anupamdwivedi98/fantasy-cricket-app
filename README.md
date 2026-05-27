@@ -3,6 +3,9 @@
 A full-stack, production-grade fantasy cricket application with real-money contests, live scores, predictions, and an admin panel.
 
 ---
+## 🌐 Live Demo
+🚀 [Live Demo – Cricelite Premium](https://fantasy-cricket-app-lkn8.onrender.com)
+> Note: Initial load may take a few seconds because the application is hosted on Render free tier.
 
 ## ✨ Features
 
